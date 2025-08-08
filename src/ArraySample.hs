@@ -19,13 +19,13 @@ sampleNList xs n = do
   val <- sampleList xs
   let n' = min n $ length xs - 1
       xs' = L.delete val xs
-  (:) <$> (pure val) <*> sampleNList xs' (n' - 1)
+  (:) val <$> sampleNList xs' (n' - 1)
 
 
 -- My first use of forM
 sampleOfHands :: Int -> IO [Hand]
 sampleOfHands n = do
-  let xs = take n $ repeat 12
+  let xs = replicate n 12
       sf = sampleNList deck
   forM xs sf
 
@@ -40,10 +40,10 @@ computeRatio :: [Hand] -> Double
 computeRatio hands =
     let num = sum $ fmap handIndicator hands
         n = length hands
-    in (fromIntegral num) / (fromIntegral n)
+    in fromIntegral num / fromIntegral n
 
 monteCarloSample :: Int -> IO [Double]
 monteCarloSample tries = do
-  let ns = take tries $ repeat 1000
+  let ns = replicate tries 1000
   mcSamples <- forM ns sampleOfHands
   return $ computeRatio <$> mcSamples

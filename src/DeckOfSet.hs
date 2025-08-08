@@ -45,13 +45,13 @@ type Deck = [Card]
 
 mateFeature :: (Enum a, Eq a) => a -> a -> Maybe a
 mateFeature v1 v2 =
-    if v1 == v2 then (Just v1) else
+    if v1 == v2 then Just v1 else
         case vs of
           1 -> Just $ toEnum 2
           2 -> Just $ toEnum 1
           3 -> Just $ toEnum 0
           _ -> Nothing
-        where vs = (fromEnum v1) + (fromEnum v2)
+        where vs = fromEnum v1 + fromEnum v2
 
 -- Find the mate of two cards
 mateCard :: Card -> Card -> Maybe Card
@@ -67,7 +67,7 @@ mateCard m1@(v1, c1, d1, p1) m2@(v2, c2, d2, p2) =
 allPairs :: Hand -> [(Card, Card)]
 allPairs cards =
     let cs = L.nub $ L.sort [swapCards (c1, c2) | c1 <- cards, c2 <- cards]
-    in filter (\(c1, c2) -> c1 /= c2) cs
+    in filter (uncurry (/=)) cs
 
 -- Order a tuple of cards
 swapCards :: (Card, Card) -> (Card, Card)
